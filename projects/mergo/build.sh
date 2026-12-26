@@ -40,7 +40,11 @@ build_target() {
     printf 'go test fuzz v1\n%s\n' "$input" > "$seeds/$i"
     i=$((i + 1))
   done
-  addStdLibCorpusToFuzzer -dir "$seeds" -fuzzer_name "$target"
+  # Keep the temporary zip on the same filesystem as the output volume.
+  local tmp
+  tmp=$(mktemp -d "$OUT/tmp.XXXXXXXX")
+  TMPDIR="$tmp" addStdLibCorpusToFuzzer -dir "$seeds" -fuzzer_name "$target"
+  rmdir "$tmp"
 }
 
 build_target dario.cat/mergo FuzzTypedSlice $'[]byte("ab")\nbool(true)'
